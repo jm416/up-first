@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffd23f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Up First">
+<title>Up First</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful, loud, morning-groggy friendly
+   IDEA: a race bib + sunrise; you vs. your friend
+   PICTURE: one big step ring that fills like the sun coming up
+   COLOUR and TYPE: sunrise yellow ground, near-black ink, hot red-orange accent; Rubik 800/400
+   LAYOUT: one phone-width column, ring on top, friend bar, one huge button */
+:root{--bg:#ffd23f;--ink:#1b1712;--card:#fff6d8;--hot:#ff4d2e;--mute:#6b5a2e;--ok:#0d8a4f}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#17120c;--ink:#fff3d6;--card:#2a2117;--mute:#c9b78f;--ok:#3fd18a}}
+:root[data-theme=dark]{--bg:#17120c;--ink:#fff3d6;--card:#2a2117;--mute:#c9b78f;--ok:#3fd18a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:17px/1.5 Rubik,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+main{max-width:480px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+h1{font-size:40px;line-height:1.05;margin:4px 0 6px;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:24px;line-height:1.1;margin:0 0 10px;font-weight:800}
+p{margin:0 0 12px}
+.sub{color:var(--mute);margin-bottom:18px}
+.card{background:var(--card);border:2.5px solid var(--ink);border-radius:20px;padding:18px;margin:14px 0;box-shadow:4px 4px 0 var(--ink)}
+label{display:block;font-weight:600;margin:12px 0 4px}
+input{width:100%;font:inherit;font-size:17px;padding:11px 13px;border:2px solid var(--ink);border-radius:12px;background:var(--bg);color:var(--ink)}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+button,.btn{display:block;width:100%;min-height:56px;font:800 20px/1 Rubik,system-ui,sans-serif;border:2.5px solid var(--ink);border-radius:999px;background:var(--hot);color:#fff;cursor:pointer;box-shadow:4px 4px 0 var(--ink);margin-top:16px;text-decoration:none;text-align:center;padding:16px}
+button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+button.ghost{background:transparent;color:var(--ink);font-size:16px;min-height:44px;box-shadow:none;padding:10px}
+button[disabled]{opacity:.5}
+.links{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}
+.links button{width:auto;flex:1 1 130px;margin:0}
+.ring{position:relative;width:min(78vw,320px);aspect-ratio:1;margin:8px auto 4px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:22}
+.ring .track{stroke:var(--card);stroke:color-mix(in srgb,var(--ink) 12%,transparent)}
+.ring .fill{stroke:var(--hot);stroke-linecap:round;transition:stroke-dashoffset .3s ease}
+.ring .mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.big{font-size:clamp(56px,18vw,84px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.of{color:var(--mute);font-weight:600}
+.vs{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;font-weight:600}
+.bar{height:16px;border:2px solid var(--ink);border-radius:99px;overflow:hidden;background:var(--bg)}
+.bar i{display:block;height:100%;width:0;background:var(--ink);transition:width .4s ease}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.status{text-align:center;font-weight:600;min-height:1.5em;margin:10px 0 0}
+.banner{text-align:center;padding:22px 18px}
+.banner.win{background:var(--ok);color:#fff}
+.banner.lose{background:var(--hot);color:#fff}
+.banner h2{font-size:32px;margin-bottom:6px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;color:var(--mute);font-size:15px}
+.meta b{color:var(--ink)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--mute);margin-right:6px;vertical-align:1px}
+.dot.on{background:var(--ok)}
+ol{padding-left:1.3em;margin:0}
+ol li{margin:0 0 12px}
+code{font:600 15px/1.4 ui-monospace,Menlo,monospace;background:var(--bg);border:1.5px solid var(--ink);border-radius:6px;padding:1px 6px;overflow-wrap:anywhere}
+.copy{display:inline-block;width:auto;min-height:36px;font-size:14px;padding:8px 14px;margin:6px 0 0;box-shadow:2px 2px 0 var(--ink)}
+.note{font-size:14px;color:var(--mute)}
+.pill{display:inline-block;background:var(--ink);color:var(--bg);border-radius:99px;padding:2px 12px;font-size:14px;font-weight:600}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<!-- SETUP -->
+<section id="setup" hidden>
+  <h1>Race your friend out of bed.</h1>
+  <p class="sub">When the alarm goes off, you both walk. First to the step goal wins. The loser's Instagram stays locked until the lock time.</p>
+  <p id="joinNote" class="card" hidden></p>
+  <form id="form" class="card">
+    <div class="row">
+      <div><label for="fMe">Your name</label><input id="fMe" autocomplete="off" autocapitalize="none" placeholder="sam" required></div>
+      <div><label for="fFriend">Friend's name</label><input id="fFriend" autocomplete="off" autocapitalize="none" placeholder="jordan" required></div>
+    </div>
+    <label for="fGoal">Steps to win</label>
+    <input id="fGoal" type="number" inputmode="numeric" min="10" max="2000" value="100" required>
+    <div class="row">
+      <div><label for="fAlarm">Alarm time</label><input id="fAlarm" type="time" value="07:00" required></div>
+      <div><label for="fLock">Loser locked until</label><input id="fLock" type="time" value="12:00" required></div>
+    </div>
+    <p class="note" style="margin-top:10px">Names can use letters and numbers only. Both of you need the same settings, so send your friend the invite link on the next screen.</p>
+    <button type="submit" id="saveBtn">Save race</button>
+  </form>
+</section>
+
+<!-- RACE -->
+<section id="race" hidden>
+  <div class="meta"><span><span class="dot" id="net"></span><span id="netTxt">Connecting</span></span><span>Alarm <b id="mAlarm"></b></span><span>Locked until <b id="mLock"></b></span></div>
+  <p id="practiceTag" style="text-align:center;margin:10px 0 0" hidden><span class="pill">Practice race: doesn't count</span></p>
+  <div class="ring" aria-live="polite">
+    <svg viewBox="0 0 260 260" aria-hidden="true"><circle class="track" cx="130" cy="130" r="115"/><circle class="fill" id="arc" cx="130" cy="130" r="115"/></svg>
+    <div class="mid"><div class="big" id="mine">0</div><div class="of">of <span id="goal"></span> steps</div></div>
+  </div>
+  <div class="card">
+    <div class="vs"><span id="friendName"></span><div class="bar"><i id="friendBar"></i></div><span class="num" id="friendNum">0</span></div>
+  </div>
+  <div id="result" class="card banner" hidden><h2 id="resTitle"></h2><p id="resText" style="margin:0"></p></div>
+  <button id="goBtn">I'm up. Start counting</button>
+  <button id="simBtn" class="ghost" hidden>Fake 10 steps (test mode)</button>
+  <p class="status" id="status">Hold your phone and walk. Keep this screen open.</p>
+  <div class="links">
+    <button class="ghost" id="inviteBtn">Invite friend</button>
+    <button class="ghost" id="lockBtn">Set up the lock</button>
+    <button class="ghost" id="practiceBtn">Practice</button>
+    <button class="ghost" id="editBtn">Settings</button>
+  </div>
+</section>
+
+<!-- INVITE -->
+<section id="invite" hidden>
+  <h1>Send this to <span id="invName"></span>.</h1>
+  <p class="sub">They open it on their iPhone and tap Save. It sets up the same race code, goal and times on their phone.</p>
+  <div class="card"><label for="invUrl" style="margin-top:0">Invite link</label><input id="invUrl" readonly><button id="shareBtn">Share link</button></div>
+  <button class="ghost" data-back>Back to the race</button>
+</section>
+
+<!-- LOCK SETUP -->
+<section id="lock" hidden>
+  <h1>Set up the Instagram lock.</h1>
+  <p class="sub">Two iPhone Shortcuts automations. You both do this once, each on your own phone. Open the <b>Shortcuts</b> app, tap <b>Automation</b>, then <b>+</b>.</p>
+  <div class="card">
+    <h2>1. Alarm opens the race</h2>
+    <ol>
+      <li>Choose <b>Alarm</b>, pick <b>Is Stopped</b> and select your <span id="lAlarm1"></span> alarm. Choose <b>Run Immediately</b>.</li>
+      <li>Add the action <b>Open URLs</b> with this link:<br><code id="lPage"></code><br><button class="copy" data-copy="lPage">Copy</button></li>
+    </ol>
+  </div>
+  <div class="card">
+    <h2>2. Loser can't open Instagram</h2>
+    <ol>
+      <li>Choose <b>App</b>, select <b>Instagram</b>, tick <b>Is Opened</b>, and choose <b>Run Immediately</b>.</li>
+      <li>Add <b>Format Date</b>: Date = <b>Current Date</b>, Date Format = <b>Custom</b>, format string <code>yyyyMMdd</code></li>
+      <li>Add <b>Text</b>. Type <code id="lUrlA"></code> <button class="copy" data-copy="lUrlA">Copy</button><br>then insert the <b>Formatted Date</b> variable, then type <code>/raw?poll=1&amp;since=all</code> <button class="copy" data-copy-text="/raw?poll=1&since=all">Copy</button><br><span class="note">No spaces between the three parts.</span></li>
+      <li>Add <b>Get Contents of URL</b> using the Text.</li>
+      <li>Add <b>Match Text</b>: pattern <code>DONE:\S+</code> <button class="copy" data-copy-text="DONE:\S+">Copy</button> in Contents of URL.</li>
+      <li>Add <b>Get Item from List</b>: First Item from Matches.</li>
+      <li>Add <b>If</b>: Current Date <b>is between</b> <code id="lAlarm2"></code> and <code id="lLock"></code></li>
+      <li>Inside it, add another <b>If</b>: Item from List <b>is not</b> <code id="lMe"></code> <button class="copy" data-copy="lMe">Copy</button></li>
+      <li>Inside that, add <b>Go to Home Screen</b> and then <b>Show Notification</b>: <span id="lMsg"></span></li>
+    </ol>
+    <p class="note">Result: between the alarm and the lock time, Instagram kicks you out unless you finished first. The loser stays locked out until the lock time. Whoever's still in bed is too.</p>
+  </div>
+  <button class="ghost" data-back>Back to the race</button>
+</section>
+
+</main>
+<script>
+{
+const $ = s => document.querySelector(s);
+const KEY = 'upfirst.cfg';
+const NTFY = 'https://ntfy.sh/';
+const params = new URLSearchParams(location.search);
+const SIM = params.has('sim');
+let cfg = null, practice = false, es = null, day = '', seen = new Set();
+let mine = 0, theirs = 0, firstDone = null, sentDone = false, counting = false, lastPub = 0, wake = null;
+
+const clean = s => (s || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 16);
+const cap = s => s ? s[0].toUpperCase() + s.slice(1) : '';
+const pad = n => String(n).padStart(2, '0');
+const ymd = (d = new Date()) => d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate());
+const fmt = hm => { const [h, m] = hm.split(':').map(Number); return (h % 12 || 12) + ':' + pad(m) + (h < 12 ? ' AM' : ' PM'); };
+const topic = () => 'upfirst-' + cfg.code + '-' + day + (practice ? '-practice' : '');
+const genCode = () => { const a = 'abcdefghjkmnpqrstuvwxyz23456789'; let s = ''; const r = crypto.getRandomValues(new Uint8Array(10)); for (const b of r) s += a[b % a.length]; return s; };
+const pageUrl = () => location.origin + location.pathname;
+
+function loadCfg() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }
+function saveCfg(c) { try { localStorage.setItem(KEY, JSON.stringify(c)); } catch {} }
+
+function show(id) {
+  for (const s of document.querySelectorAll('main>section')) s.hidden = s.id !== id;
+  scrollTo(0, 0);
+}
+
+/* ---------- setup ---------- */
+let joinCode = null;
+function openSetup(prefill) {
+  const c = prefill || cfg || {};
+  $('#fMe').value = c.me || ''; $('#fFriend').value = c.friend || '';
+  $('#fGoal').value = c.goal || 100; $('#fAlarm').value = c.alarm || '07:00'; $('#fLock').value = c.lock || '12:00';
+  show('setup');
+}
+$('#form').addEventListener('submit', e => {
+  e.preventDefault();
+  const me = clean($('#fMe').value), friend = clean($('#fFriend').value);
+  const goal = Math.max(10, Math.min(2000, parseInt($('#fGoal').value, 10) || 100));
+  if (!me || !friend || me === friend) { $('#fFriend').setCustomValidity('Use two different names (letters and numbers only).'); $('#fFriend').reportValidity(); return; }
+  const code = joinCode || (cfg && cfg.code) || genCode();
+  cfg = { code, me, friend, goal, alarm: $('#fAlarm').value, lock: $('#fLock').value };
+  saveCfg(cfg); joinCode = null;
+  history.replaceState(null, '', pageUrl() + location.search);
+  startRace();
+});
+$('#fFriend').addEventListener('input', e => e.target.setCustomValidity(''));
+
+/* ---------- race state ---------- */
+function startRace() {
+  if (SIM && params.has('swap')) cfg = { ...cfg, me: cfg.friend, friend: cfg.me };
+  $('#goal').textContent = cfg.goal;
+  $('#friendName').textContent = cap(cfg.friend);
+  $('#mAlarm').textContent = fmt(cfg.alarm); $('#mLock').textContent = fmt(cfg.lock);
+  $('#simBtn').hidden = !SIM;
+  show('race');
+  connect();
+}
+
+function resetDay() { mine = 0; theirs = 0; firstDone = null; sentDone = false; seen = new Set(); stopCounting(); }
+
+function connect() {
+  if (es) es.close();
+  day = ymd(); resetDay(); render();
+  setNet(false, 'Connecting');
+  es = new EventSource(NTFY + topic() + '/sse?since=all');
+  es.onopen = () => setNet(true, 'Live');
+  es.onerror = () => setNet(false, 'Reconnecting');
+  es.onmessage = e => {
+    let d; try { d = JSON.parse(e.data); } catch { return; }
+    if (d.event !== 'message' || seen.has(d.id)) return;
+    seen.add(d.id); onMsg(String(d.message || '').trim());
+  };
+}
+function setNet(on, txt) { $('#net').classList.toggle('on', on); $('#netTxt').textContent = txt; }
+
+function onMsg(t) {
+  let m;
+  if ((m = /^DONE:([a-z0-9]+)$/.exec(t))) {
+    if (!firstDone) firstDone = m[1];
+    if (m[1] === cfg.friend) theirs = cfg.goal;
+    if (m[1] === cfg.me) { mine = cfg.goal; sentDone = true; }
+    if (firstDone) stopCounting();
+  } else if ((m = /^P:([a-z0-9]+):(\d+)$/.exec(t))) {
+    const n = Math.min(+m[2], cfg.goal);
+    if (m[1] === cfg.friend) theirs = Math.max(theirs, n);
+    if (m[1] === cfg.me) mine = Math.max(mine, n);
+  }
+  render();
+}
+
+function publish(text) {
+  return fetch(NTFY + topic(), { method: 'POST', body: text }).catch(() => setNet(false, 'Offline: retrying'));
+}
+
+function addSteps(n) {
+  if (firstDone || sentDone) return;
+  mine = Math.min(cfg.goal, mine + n);
+  if (mine >= cfg.goal) {
+    sentDone = true; stopCounting();
+    $('#status').textContent = 'Done! Checking who got there first…';
+    publish('DONE:' + cfg.me);
+  } else if (Date.now() - lastPub > 4000) {
+    lastPub = Date.now(); publish('P:' + cfg.me + ':' + mine);
+  }
+  render();
+}
+
+function render() {
+  const C = 2 * Math.PI * 115, arc = $('#arc');
+  arc.style.strokeDasharray = C; arc.style.strokeDashoffset = C * (1 - mine / cfg.goal);
+  $('#mine').textContent = mine;
+  $('#friendBar').style.width = (100 * theirs / cfg.goal) + '%';
+  $('#friendNum').textContent = theirs + ' / ' + cfg.goal;
+  $('#practiceTag').hidden = !practice;
+  $('#practiceBtn').textContent = practice ? 'Back to real race' : 'Practice';
+  const res = $('#result'), F = cap(cfg.friend), L = fmt(cfg.lock);
+  if (firstDone) {
+    const won = firstDone === cfg.me;
+    res.hidden = false; res.className = 'card banner ' + (won ? 'win' : 'lose');
+    $('#resTitle').textContent = won ? 'You won!' : F + ' got up first.';
+    $('#resText').textContent = practice ? 'Practice only. Nobody gets locked.'
+      : won ? F + "'s Instagram is locked until " + L + '.' : 'Your Instagram is locked until ' + L + '. Get up faster tomorrow.';
+    $('#goBtn').hidden = true; $('#simBtn').hidden = true;
+    $('#status').textContent = '';
+  } else {
+    res.hidden = true; $('#goBtn').hidden = false; $('#simBtn').hidden = !SIM;
+    $('#goBtn').textContent = counting ? 'Counting… keep walking' : sentDone ? 'Finished' : "I'm up. Start counting";
+    $('#goBtn').disabled = counting || sentDone;
+  }
+}
+
+/* ---------- step counter ---------- */
+let fast = 9.8, slow = 9.8, above = false, lastStep = 0;
+function onMotion(e) {
+  const a = e.accelerationIncludingGravity; if (!a || a.x == null) return;
+  const m = Math.hypot(a.x, a.y, a.z);
+  fast = fast * 0.75 + m * 0.25;   // smooth out jitter
+  slow = slow * 0.97 + m * 0.03;   // running baseline
+  const d = fast - slow, now = performance.now();
+  if (!above && d > 1.1 && now - lastStep > 280) { above = true; lastStep = now; addSteps(1); }
+  else if (above && d < 0.25) above = false;
+}
+async function startCounting() {
+  try {
+    if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+      const r = await DeviceMotionEvent.requestPermission();
+      if (r !== 'granted') { $('#status').textContent = 'Motion access was denied. Close Safari fully and open the page again to be asked again.'; return; }
+    }
+  } catch { $('#status').textContent = "Couldn't get motion access. Open this page in Safari over https."; return; }
+  if (typeof DeviceMotionEvent === 'undefined' && !SIM) { $('#status').textContent = "This device doesn't report motion. Use your iPhone."; return; }
+  addEventListener('devicemotion', onMotion);
+  counting = true; render();
+  $('#status').textContent = 'Walk! Hold the phone in your hand and keep this screen open.';
+  try { wake = await navigator.wakeLock.request('screen'); } catch {}
+}
+function stopCounting() {
+  removeEventListener('devicemotion', onMotion); counting = false;
+  if (wake) { wake.release().catch(() => {}); wake = null; }
+}
+document.addEventListener('visibilitychange', async () => {
+  if (document.visibilityState === 'visible' && counting && !wake) { try { wake = await navigator.wakeLock.request('screen'); } catch {} }
+  if (document.visibilityState === 'visible' && cfg && day && day !== ymd()) connect();
+});
+setInterval(() => { if (cfg && day && day !== ymd() && !counting) connect(); }, 60000);
+
+$('#goBtn').addEventListener('click', startCounting);
+$('#simBtn').addEventListener('click', () => { if (!counting) { counting = true; render(); } addSteps(10); });
+$('#practiceBtn').addEventListener('click', () => { practice = !practice; connect(); });
+$('#editBtn').addEventListener('click', () => { if (es) es.close(); stopCounting(); $('#joinNote').hidden = true; openSetup(); });
+
+/* ---------- invite ---------- */
+$('#inviteBtn').addEventListener('click', () => {
+  const link = pageUrl() + '#join=' + [cfg.code, cfg.goal, cfg.alarm.replace(':', ''), cfg.lock.replace(':', ''), cfg.me, cfg.friend].join('.');
+  $('#invName').textContent = cap(cfg.friend); $('#invUrl').value = link; show('invite');
+});
+$('#shareBtn').addEventListener('click', async () => {
+  const url = $('#invUrl').value;
+  try { if (navigator.share) { await navigator.share({ title: 'Up First', text: 'Race me out of bed. Loser gets Instagram locked:', url }); return; } } catch (e) { if (e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(url); $('#shareBtn').textContent = 'Copied!'; }
+  catch { $('#invUrl').select(); $('#shareBtn').textContent = 'Select and copy the link above'; }
+});
+
+/* ---------- lock instructions ---------- */
+$('#lockBtn').addEventListener('click', () => {
+  $('#lAlarm1').textContent = fmt(cfg.alarm); $('#lAlarm2').textContent = fmt(cfg.alarm); $('#lLock').textContent = fmt(cfg.lock);
+  $('#lPage').textContent = pageUrl();
+  $('#lUrlA').textContent = NTFY + 'upfirst-' + cfg.code + '-';
+  $('#lMe').textContent = 'DONE:' + cfg.me;
+  $('#lMsg').textContent = '"You lost the race. Instagram is locked until ' + fmt(cfg.lock) + '."';
+  show('lock');
+});
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-copy],[data-copy-text]');
+  if (b) {
+    const t = b.dataset.copyText || $('#' + b.dataset.copy).textContent;
+    try { await navigator.clipboard.writeText(t); b.textContent = 'Copied'; } catch { b.textContent = 'Copy failed'; }
+    setTimeout(() => b.textContent = 'Copy', 1500);
+  }
+  if (e.target.closest('[data-back]')) { show('race'); render(); }
+});
+
+/* ---------- boot ---------- */
+cfg = loadCfg();
+const j = /^#join=([a-z0-9]+)\.(\d+)\.(\d{4})\.(\d{4})\.([a-z0-9]+)\.([a-z0-9]+)$/.exec(location.hash);
+if (j) {
+  joinCode = j[1];
+  const t = s => s.slice(0, 2) + ':' + s.slice(2);
+  $('#joinNote').hidden = false;
+  $('#joinNote').textContent = cap(j[5]) + ' challenged you. Check the details and tap Save race.';
+  openSetup({ me: j[6], friend: j[5], goal: +j[2], alarm: t(j[3]), lock: t(j[4]) });
+} else if (cfg && cfg.code) startRace();
+else openSetup();
+}
+</script>
+</body>
+</html>
